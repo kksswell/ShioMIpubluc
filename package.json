@@ -1,0 +1,17 @@
+{
+  "name": "shiomi-site",
+  "version": "1.0.0",
+  "description": "ShioMI CS2 Server Site",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "gamedig": "^5.1.1",
+    "passport": "^0.7.0",
+    "passport-steam": "^1.0.1"
+  }
+}

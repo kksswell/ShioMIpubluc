@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShioMI — Сервера KC2</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-section">
+            <div class="logo-icon">S</div>
+            <span class="logo-text">SHIO<span>MI</span></span>
+        </div>
+        
+        <nav class="nav">
+            <a href="#" class="nav-link active" data-tab="play"><i class="fa-solid fa-play"></i> Играть</a>
+            <a href="#" class="nav-link" data-tab="shop"><i class="fa-solid fa-basket-shopping"></i> Магазин</a>
+            <a href="#" class="nav-link" data-tab="pass"><i class="fa-solid fa-id-card"></i> Пропуск</a>
+            <a href="#" class="nav-link" data-tab="tops"><i class="fa-solid fa-ranking-star"></i> Топы</a>
+            <a href="#" class="nav-link" data-tab="rules"><i class="fa-solid fa-scale-balanced"></i> Правила</a>
+        </nav>
+
+        <button class="btn-steam" id="steamBtn">
+            Войти через Steam <i class="fa-brands fa-steam"></i>
+        </button>
+    </header>
+
+    <main class="container">
+        
+        <div id="content-play" class="tab-content active">
+            <div class="server-header">
+                <div class="server-title">
+                    <i class="fa-solid fa-layer-group text-blue"></i>
+                    <h2>СЕРВЕРА КC2 (CS2) <span>PUBLIC</span></h2>
+                </div>
+                <span class="player-count">ИГРОКОВ: <strong id="live-online-header">0</strong></span>
+            </div>
+
+            <div class="server-content-area">
+                <div class="server-card-layout">
+                    <div class="server-card-main" style="background-image: linear-gradient(to top, #0d0e12 15%, rgba(13, 14, 18, 0.3) 100%), url('https://images.unsplash.com/photo-1553481187-be93c21490a9?auto=format&fit=crop&q=80&w=600');">
+                        <div class="card-inner">
+                            <div class="card-header-info">
+                                <h3>PUBLIC</h3>
+                                <p>Соревновательный режим</p>
+                            </div>
+                            <div class="card-status-footer">
+                                <span class="slots-badge">
+                                    <i class="fa-solid fa-users"></i> <span id="live-online-card">0 / 32</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-shop" class="tab-content">
+            <div class="page-placeholder">
+                <h2><i class="fa-solid fa-basket-shopping text-blue"></i> Магазин привилегий</h2>
+                <p>Раздел находится в разработке. Здесь можно будет купить VIP и скины.</p>
+            </div>
+        </div>
+
+        <div id="content-pass" class="tab-content">
+            <div class="page-placeholder">
+                <h2><i class="fa-solid fa-id-card text-blue"></i> Боевой Пропуск (Pass)</h2>
+                <p>Выполняйте квесты на Public сервере и забирайте уникальные награды!</p>
+            </div>
+        </div>
+
+        <div id="content-tops" class="tab-content">
+            <div class="page-placeholder">
+                <h2><i class="fa-solid fa-ranking-star text-blue"></i> Топ Игроков</h2>
+                <p>Список лучших игроков сервера обновится в конце сезона.</p>
+            </div>
+        </div>
+
+        <div id="content-rules" class="tab-content">
+            <div class="page-placeholder">
+                <h2><i class="fa-solid fa-scale-balanced text-blue"></i> Правила Проекта</h2>
+                <p>1. Запрещено использование читов и софта.<br>2. Уважайте других игроков и администрацию.</p>
+            </div>
+        </div>
+
+        <footer class="stats-footer">
+            <div class="stat-block">
+                <span class="stat-label">Всего игроков</span>
+                <span class="stat-number">292 014</span>
+            </div>
+            
+            <div class="stat-block">
+                <span class="stat-label">Выдано блокировок</span>
+                <span class="stat-number" id="live-bans">0</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        const BACKEND_URL = '';
+
+        // ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ВКЛАДОК
+        const navLinks = document.querySelectorAll('.nav-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault(); // Отменяем перезагрузку страницы при клике
+                
+                // Сбрасываем активный класс со всех ссылок меню
+                navLinks.forEach(l => l.classList.remove('active'));
+                // Ставим активный класс на ту, по которой кликнули
+                link.classList.add('active');
+
+                // Прячем старый открытый контент
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Открываем блок контента, привязанный к вкладке через data-tab
+                const targetTab = link.getAttribute('data-tab');
+                document.getElementById(`content-${targetTab}`).classList.add('active');
+            });
+        });
+
+        // 2. ДИНАМИЧЕСКИЙ ОНЛАЙН С ИГРОВОГО ХОСТА
+        async function updateServerStats() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/server-stats`);
+                const data = await response.json();
+
+                // Обновляем текст в шапке контента и в карточке сервера
+                document.getElementById('live-online-header').innerText = data.online;
+                document.getElementById('live-online-card').innerText = `${data.online} / ${data.maxPlayers}`;
+                
+                // Обновляем число забаненных (с разделением тысяч пробелами, например 87 606)
+                document.getElementById('live-bans').innerText = data.bans.toLocaleString();
+            } catch (err) {
+                console.error('Не удалось обновить статистику с бэкенда:', err);
+            }
+        }
+
+        // Вызываем обновление онлайна сразу при загрузке, а затем каждые 15 секунд
+        updateServerStats();
+        setInterval(updateServerStats, 15000);
+
+        // 3. АВТОРИЗАЦИЯ STEAM И УПРАВЛЕНИЕ ПРОФИЛЕМ ЮЗЕРА
+        const steamBtn = document.getElementById('steamBtn');
+
+        // Клик по кнопке редиректит на эндпоинт бэкенда для входа через Steam OpenID
+        steamBtn.addEventListener('click', () => {
+            window.location.href = `${BACKEND_URL}/auth/steam`;
+        });
+
+        // Проверяем сессию пользователя: вошел он уже или нет
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/user`);
+                const user = await response.json();
+
+                if (user.logged) {
+                    // Перерисовываем кнопку авторизации в аккуратный аватар и никнейм игрока
+                    const header = document.querySelector('.header');
+                    steamBtn.outerHTML = `
+                        <div class="user-profile-header">
+                            <img src="${user.avatar}" alt="Avatar" class="user-avatar">
+                            <span class="user-name">${user.username}</span>
+                            <a href="${BACKEND_URL}/auth/logout" class="btn-logout" title="Выйти">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </a>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Ошибка при проверке авторизации игрока:', err);
+            }
+        }
+
+        // Запускаем проверку авторизации
+        checkAuth();
+    </script>
+</body>
+</html>
